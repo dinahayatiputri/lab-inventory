@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LabInventory - Aplikasi Peminjaman Alat Laboratorium</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0a2a44;
+            --primary-light: #1a4a6e;
+            --primary-dark: #061a2e;
+            --accent: #2d8bcb;
+            --accent-light: #5ba9e0;
+            --success: #2e9b6b;
+            --danger: #c74a4a;
+            --warning: #d4a040;
+            --gray-50: #f8fafc;
+            --gray-100: #eef2f6;
+            --gray-200: #dce4ec;
+            --gray-300: #b8c8d8;
+            --gray-400: #8aa4bc;
+            --gray-500: #5c7a96;
+            --gray-600: #3a5a78;
+            --gray-700: #1f3d58;
+            --gray-800: #0f2a40;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 8px 30px rgba(0, 0, 0, 0.10);
+            --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.15);
+            --radius: 16px;
+            --radius-sm: 10px;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--gray-50);
+            color: var(--gray-800);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ===== LOGIN SCREEN ===== */
+        #loginScreen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0a2a44 0%, #1a4a6e 50%, #2d5f7e 100%);
+            padding: 1.5rem;
+        }
+
+        .login-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 3rem 2.5rem;
+            max-width: 420px;
+            width: 100%;
+            box-shadow: var(--shadow-lg);
+            animation: fadeUp 0.6s ease;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-card .logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-card .logo i {
+            font-size: 3.2rem;
+            color: var(--primary);
+            background: var(--gray-100);
+            padding: 1rem;
+            border-radius: 50%;
+        }
+
+        .login-card h2 {
+            text-align: center;
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.6rem;
+            margin-top: 0.5rem;
+        }
+
+        .login-card p.sub {
+            text-align: center;
+            color: var(--gray-500);
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+        }
+
+        .login-card label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--gray-700);
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+
+        .login-card input {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            transition: border 0.2s;
+            margin-bottom: 1.2rem;
+            background: var(--gray-50);
+        }
+
+        .login-card input:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(45, 139, 203, 0.15);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 0.9rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .login-btn:hover {
+            background: var(--primary-light);
+        }
+        .login-btn:active { transform: scale(0.97); }
+
+        .login-error {
+            background: #fee9e9;
+            color: var(--danger);
+            padding: 0.7rem 1rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .login-error.show { display: flex; }
+
+        /* ===== MAIN APP ===== */
+        #appScreen {
+            display: none;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        #appScreen.active { display: flex; }
+
+        /* ===== TOP NAV ===== */
+        .top-nav {
+            background: var(--primary);
+            padding: 0.8rem 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .top-nav .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+            font-weight: 700;
+            font-size: 1.3rem;
+        }
+
+        .top-nav .brand i {
+            font-size: 1.8rem;
+            color: var(--accent-light);
+        }
+
+        .top-nav .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            color: rgba(255,255,255,0.85);
+        }
+
+        .top-nav .nav-actions .user-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.1);
+            padding: 0.3rem 1rem 0.3rem 0.8rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+        }
+
+        .top-nav .nav-actions .user-info i {
+            background: rgba(255,255,255,0.2);
+            padding: 6px;
+            border-radius: 50%;
+        }
+
+        .btn-logout {
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.2s;
+            font-size: 0.85rem;
+        }
+
+        .btn-logout:hover { background: rgba(255,255,255,0.25); }
+
+        /* ===== TABS ===== */
+        .tab-bar {
+            background: white;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            gap: 0.5rem;
+            padding: 0 2rem;
+            flex-wrap: wrap;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .tab-btn {
+            padding: 0.9rem 1.8rem;
+            background: none;
+            border: none;
+            font-weight: 600;
+            color: var(--gray-500);
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            border-bottom: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn:hover { color: var(--primary); }
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--accent);
+            background: rgba(45, 139, 203, 0.06);
+        }
+
+        .tab-btn i { font-size: 1rem; }
+
+        /* ===== CONTENT ===== */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .tab-panel {
+            display: none;
+            animation: fadeUp 0.3s ease;
+        }
+
+        .tab-panel.active { display: block; }
+
+        /* ===== TOOLBAR ===== */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .search-box {
+            background: white;
+            padding: 0.2rem 0.2rem 0.2rem 1.2rem;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            border: 1px solid var(--gray-200);
+            flex: 1 1 260px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .search-box i { color: var(--gray-400); }
+        .search-box input {
+            border: none;
+            padding: 0.7rem 0.8rem;
+            font-size: 0.95rem;
+            width: 100%;
+            background: transparent;
+            outline: none;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-secondary {
+            background: white;
+            border: 1px solid var(--gray-200);
+            padding: 0.6rem 1.4rem;
+            border-radius: 60px;
+            font-weight: 500;
+            color: var(--gray-700);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray-100);
+            border-color: var(--gray-300);
+        }
+
+        .btn-primary-outline {
+            background: white;
+            border: 1px solid var(--accent);
+            padding: 0.6rem 1.4rem;
+            border-radius: 60px;
+            font-weight: 600;
+            color: var(--accent);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary-outline:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* ===== STATS ===== */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.2rem 1.5rem;
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-100);
+        }
+
+        .stat-card .stat-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--gray-500);
+            font-weight: 600;
+        }
+
+        .stat-card .stat-number {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-top: 0.2rem;
+        }
+
+        .stat-card .stat-number.green { color: var(--success); }
+        .stat-card .stat-number.orange { color: var(--warning); }
+        .stat-card .stat-number.red { color: var(--danger); }
+
+        /* ===== GRID ALAT ===== */
+        .grid-alat {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card-alat {
+            background: white;
+            border-radius: var(--radius);
+            padding: 1.5rem 1.2rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-100);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-alat:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-alat .alat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-alat .alat-icon {
+            background: var(--gray-100);
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 1.4rem;
+        }
+
+        .card-alat .alat-stock {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.15rem 0.8rem;
+            border-radius: 40px;
+            background: var(--gray-100);
+            color: var(--gray-600);
+        }
+
+        .card-alat .alat-stock.habis {
+            background: #fee9e9;
+            color: var(--danger);
+        }
+
+        .card-alat .alat-stock.sedikit {
+            background: #fff3d6;
+            color: #b87a2a;
+        }
+
+        .card-alat h4 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin: 0.2rem 0 0.1rem;
+        }
+
+        .card-alat .alat-kode {
+            font-size: 0.8rem;
+            color: var(--gray-400);
+            margin-bottom: 0.8rem;
+        }
+
+        .card-alat .alat-actions {
+            margin-top: auto;
+            display: flex;
+            gap: 0.6rem;
+        }
+
+        .btn-pinjam {
+            flex: 1;
+            padding: 0.6rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-pinjam:hover:not(:disabled) {
+            background: var(--primary-light);
+        }
+
+        .btn-pinjam:disabled {
+            background: var(--gray-300);
+            cursor: not-allowed;
+        }
+
+        .btn-kembali {
+            padding: 0.6rem 1rem;
+            background: var(--gray-100);
+            border: none;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            color: var(--gray-600);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-kembali:hover { background: var(--gray-200); }
+
+        /* ===== TABEL RIWAYAT ===== */
+        .table-wrap {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-100);
+            overflow: hidden;
+        }
+
+        .table-wrap table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+
+        .table-wrap th {
+            background: var(--gray-50);
+            text-align: left;
+            padding: 1rem 1.2rem;
+            font-weight: 600;
+            color: var(--gray-600);
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .table-wrap td {
+            padding: 0.9rem 1.2rem;
+            border-bottom: 1px solid var(--gray-100);
+            color: var(--gray-700);
+        }
+
+        .table-wrap tr:hover td { background: var(--gray-50); }
+
+        .status-badge {
+            padding: 0.2rem 0.8rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .status-badge.dipinjam { background: #dbeafe; color: #1a56a8; }
+        .status-badge.dikembalikan { background: #d1fae5; color: #0b6b4a; }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--gray-500);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            opacity: 0.3;
+            display: block;
+            margin-bottom: 0.8rem;
+        }
+
+        /* ===== TOAST ===== */
+        .toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            max-width: 380px;
+            width: 100%;
+        }
+
+        .toast {
+            background: var(--primary);
+            color: white;
+            padding: 0.9rem 1.5rem;
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideIn 0.4s ease;
+            border-left: 4px solid var(--accent-light);
+        }
+
+        .toast.success { border-left-color: var(--success); }
+        .toast.error { border-left-color: var(--danger); }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(40px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .toast i { font-size: 1.2rem; }
+        .toast .toast-close {
+            margin-left: auto;
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.6);
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 640px) {
+            .top-nav { padding: 0.8rem 1rem; flex-direction: column; gap: 0.5rem; align-items: stretch; }
+            .top-nav .nav-actions { justify-content: space-between; flex-wrap: wrap; }
+            .tab-bar { padding: 0 0.5rem; overflow-x: auto; flex-wrap: nowrap; }
+            .tab-btn { padding: 0.7rem 1rem; font-size: 0.8rem; white-space: nowrap; }
+            .main-content { padding: 1rem; }
+            .login-card { padding: 2rem 1.5rem; }
+            .stats-row { grid-template-columns: 1fr 1fr; }
+            .grid-alat { grid-template-columns: 1fr 1fr; }
+            .toast-container { right: 1rem; left: 1rem; max-width: 100%; }
+        }
+
+        @media (max-width: 480px) {
+            .grid-alat { grid-template-columns: 1fr; }
+            .stats-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ==================== LOGIN SCREEN ==================== -->
+<div id="loginScreen">
+    <div class="login-card">
+        <div class="logo">
+            <i class="fas fa-flask"></i>
+            <h2>LabInventory</h2>
+            <p class="sub">Akses Peminjaman Alat Laboratorium</p>
+        </div>
+
+        <form id="loginForm" autocomplete="off">
+            <label for="loginUser">Username</label>
+            <input type="text" id="loginUser" placeholder="Masukkan username" value="admin" />
+
+            <label for="loginPass">Password</label>
+            <input type="password" id="loginPass" placeholder="Masukkan password" value="admin123" />
+
+            <button type="submit" class="login-btn">
+                <i class="fas fa-arrow-right-to-bracket"></i> Masuk
+            </button>
+            <div id="loginError" class="login-error">
+                <i class="fas fa-circle-exclamation"></i>
+                <span>Username atau password salah!</span>
+            </div>
+        </form>
+        <p style="text-align:center; margin-top:1.2rem; font-size:0.8rem; color:var(--gray-400);">
+            <i class="fas fa-info-circle"></i> Demo: admin / admin123
+        </p>
+    </div>
+</div>
+
+<!-- ==================== MAIN APP ==================== -->
+<div id="appScreen">
+    <!-- TOP NAV -->
+    <nav class="top-nav">
+        <div class="brand">
+            <i class="fas fa-microscope"></i>
+            <span>LabInventory</span>
+        </div>
+        <div class="nav-actions">
+            <div class="user-info">
+                <i class="fas fa-user"></i>
+                <span id="currentUser">Admin</span>
+            </div>
+            <button class="btn-logout" id="logoutBtn">
+                <i class="fas fa-sign-out-alt"></i> Keluar
+            </button>
+        </div>
+    </nav>
+
+    <!-- TABS -->
+    <div class="tab-bar">
+        <button class="tab-btn active" data-tab="tabAlat">
+            <i class="fas fa-toolbox"></i> Daftar Alat
+        </button>
+        <button class="tab-btn" data-tab="tabRiwayat">
+            <i class="fas fa-clock-rotate-left"></i> Riwayat
+        </button>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="main-content">
+        <!-- TAB 1: ALAT -->
+        <div id="tabAlat" class="tab-panel active">
+            <!-- Stats -->
+            <div class="stats-row" id="statsRow">
+                <div class="stat-card">
+                    <div class="stat-label">Total Alat</div>
+                    <div class="stat-number" id="statTotal">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Stok</div>
+                    <div class="stat-number" id="statStok">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Tersedia</div>
+                    <div class="stat-number green" id="statTersedia">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Sedang Dipinjam</div>
+                    <div class="stat-number orange" id="statDipinjam">0</div>
+                </div>
+            </div>
+
+            <!-- Toolbar -->
+            <div class="toolbar">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchAlat" placeholder="Cari alat..." />
+                </div>
+                <div class="toolbar-actions">
+                    <button class="btn-secondary" id="resetStokBtn">
+                        <i class="fas fa-rotate-left"></i> Reset Stok
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid Alat -->
+            <div class="grid-alat" id="alatGrid"></div>
+        </div>
+
+        <!-- TAB 2: RIWAYAT -->
+        <div id="tabRiwayat" class="tab-panel">
+            <div class="toolbar" style="margin-bottom:1.5rem;">
+                <h3 style="font-weight:600;"><i class="fas fa-clock-rotate-left"></i> Riwayat Peminjaman</h3>
+                <button class="btn-secondary" id="clearRiwayatBtn">
+                    <i class="fas fa-trash-can"></i> Hapus Semua
+                </button>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Alat</th>
+                            <th>Peminjam</th>
+                            <th>Tanggal Pinjam</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="riwayatBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+    (function() {
+        'use strict';
+
+        // ============================================================
+        //  DATA
+        // ============================================================
+        const MASTER_ALAT = [
+            { id: 1, nama: 'Soil meter', stokAwal: 2, icon: 'fa-seedling' },
+            { id: 2, nama: 'Refraktometer', stokAwal: 1, icon: 'fa-flask' },
+            { id: 3, nama: 'Lup', stokAwal: 3, icon: 'fa-magnifying-glass' },
+            { id: 4, nama: 'Anemometer', stokAwal: 1, icon: 'fa-wind' },
+            { id: 5, nama: 'Water quality tester', stokAwal: 1, icon: 'fa-droplet' },
+            { id: 6, nama: 'Kompas', stokAwal: 1, icon: 'fa-location-dot' },
+            { id: 7, nama: 'pH meter', stokAwal: 1, icon: 'fa-vial' },
+            { id: 8, nama: 'Termohygrometer', stokAwal: 2, icon: 'fa-temperature-high' },
+            { id: 9, nama: 'Lux meter', stokAwal: 2, icon: 'fa-sun' },
+            { id: 10, nama: 'Sound level meter', stokAwal: 2, icon: 'fa-volume-high' },
+            { id: 11, nama: 'Air detector', stokAwal: 1, icon: 'fa-water' }
+        ];
+
+        // ============================================================
+        //  STATE
+        // ============================================================
+        let alatState = MASTER_ALAT.map(item => ({ ...item, stok: item.stokAwal }));
+        let riwayat = [];
+        let currentUser = 'Admin';
+        let nextRiwayatId = 1;
+
+        // ============================================================
+        //  DOM REFS
+        // ============================================================
+        const loginScreen = document.getElementById('loginScreen');
+        const appScreen = document.getElementById('appScreen');
+        const loginForm = document.getElementById('loginForm');
+        const loginError = document.getElementById('loginError');
+        const loginUser = document.getElementById('loginUser');
+        const loginPass = document.getElementById('loginPass');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const currentUserEl = document.getElementById('currentUser');
+
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabPanels = {
+            alat: document.getElementById('tabAlat'),
+            riwayat: document.getElementById('tabRiwayat')
+        };
+
+        const alatGrid = document.getElementById('alatGrid');
+        const searchAlat = document.getElementById('searchAlat');
+        const resetStokBtn = document.getElementById('resetStokBtn');
+
+        const statTotal = document.getElementById('statTotal');
+        const statStok = document.getElementById('statStok');
+        const statTersedia = document.getElementById('statTersedia');
+        const statDipinjam = document.getElementById('statDipinjam');
+
+        const riwayatBody = document.getElementById('riwayatBody');
+        const clearRiwayatBtn = document.getElementById('clearRiwayatBtn');
+        const toastContainer = document.getElementById('toastContainer');
+
+        // ============================================================
+        //  TOAST
+        // ============================================================
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icon = type === 'success' ? 'fa-check-circle' : 'fa-circle-exclamation';
+            toast.innerHTML = `
+                <i class="fas ${icon}"></i>
+                <span>${message}</span>
+                <button class="toast-close">&times;</button>
+            `;
+            toast.querySelector('.toast-close').addEventListener('click', () => toast.remove());
+            toastContainer.appendChild(toast);
+            setTimeout(() => {
+                if (toast.parentNode) toast.remove();
+            }, 3500);
+        }
+
+        // ============================================================
+        //  RENDER ALAT
+        // ============================================================
+        function renderAlat() {
+            const keyword = searchAlat.value.trim().toLowerCase();
+            const filtered = alatState.filter(item =>
+                item.nama.toLowerCase().includes(keyword)
+            );
+
+            // Stats
+            const total = alatState.length;
+            const totalStok = alatState.reduce((s, i) => s + i.stok, 0);
+            const tersedia = alatState.reduce((s, i) => s + i.stok, 0);
+            const dipinjam = alatState.reduce((s, i) => s + (i.stokAwal - i.stok), 0);
+
+            statTotal.textContent = total;
+            statStok.textContent = totalStok;
+            statTersedia.textContent = tersedia;
+            statDipinjam.textContent = dipinjam;
+
+            if (filtered.length === 0) {
+                alatGrid.innerHTML = `
+                    <div style="grid-column:1/-1; text-align:center; padding:3rem 0; color:var(--gray-500);">
+                        <i class="fas fa-search" style="font-size:2.5rem; opacity:0.3; display:block; margin-bottom:0.5rem;"></i>
+                        Tidak ada alat yang cocok
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            filtered.forEach(item => {
+                const habis = item.stok <= 0;
+                const sedikit = item.stok > 0 && item.stok <= 1;
+                let stockClass = 'alat-stock';
+                if (habis) stockClass += ' habis';
+                else if (sedikit) stockClass += ' sedikit';
+
+                html += `
+                    <div class="card-alat" data-id="${item.id}">
+                        <div class="alat-header">
+                            <div class="alat-icon"><i class="fas ${item.icon}"></i></div>
+                            <span class="${stockClass}">${habis ? 'Habis' : item.stok + ' tersisa'}</span>
+                        </div>
+                        <h4>${item.nama}</h4>
+                        <div class="alat-kode">LAB-${String(item.id).padStart(2,'0')}</div>
+                        <div class="alat-actions">
+                            <button class="btn-pinjam" data-id="${item.id}" ${habis ? 'disabled' : ''}>
+                                <i class="fas fa-hand-holding"></i> ${habis ? 'Stok Habis' : 'Pinjam'}
+                            </button>
+                            ${item.stok < item.stokAwal ? `<button class="btn-kembali" data-id="${item.id}"><i class="fas fa-undo"></i></button>` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+
+            alatGrid.innerHTML = html;
+
+            // Event pinjam
+            alatGrid.querySelectorAll('.btn-pinjam:not(:disabled)').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const id = parseInt(this.dataset.id, 10);
+                    handlePinjam(id);
+                });
+            });
+
+            // Event kembali
+            alatGrid.querySelectorAll('.btn-kembali').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const id = parseInt(this.dataset.id, 10);
+                    handleKembali(id);
+                });
+            });
+        }
+
+        // ============================================================
+        //  PINJAM & KEMBALI
+        // ============================================================
+        function handlePinjam(id) {
+            const item = alatState.find(a => a.id === id);
+            if (!item || item.stok <= 0) {
+                showToast('Stok habis, tidak bisa dipinjam!', 'error');
+                return;
+            }
+
+            item.stok -= 1;
+
+            // Tambah riwayat
+            riwayat.push({
+                id: nextRiwayatId++,
+                alatId: item.id,
+                alatNama: item.nama,
+                peminjam: currentUser,
+                tanggal: new Date().toLocaleString('id-ID'),
+                status: 'dipinjam'
+            });
+
+            renderAlat();
+            renderRiwayat();
+            showToast(`Berhasil meminjam ${item.nama} (sisa ${item.stok})`);
+        }
+
+        function handleKembali(id) {
+            const item = alatState.find(a => a.id === id);
+            if (!item) return;
+
+            // Cari riwayat terakhir yang statusnya dipinjam untuk alat ini
+            const idx = riwayat.findLastIndex(r => r.alatId === id && r.status === 'dipinjam');
+            if (idx === -1) {
+                showToast('Tidak ada riwayat peminjaman untuk alat ini', 'error');
+                return;
+            }
+
+            // Update status riwayat
+            riwayat[idx].status = 'dikembalikan';
+            // Tambah stok
+            item.stok += 1;
+
+            renderAlat();
+            renderRiwayat();
+            showToast(`${item.nama} berhasil dikembalikan`);
+        }
+
+        // ============================================================
+        //  RENDER RIWAYAT
+        // ============================================================
+        function renderRiwayat() {
+            const tbody = riwayatBody;
+            if (riwayat.length === 0) {
+                tbody.innerHTML = `
+                    <tr><td colspan="6">
+                        <div class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            Belum ada riwayat peminjaman
+                        </div>
+                    </td></tr>
+                `;
+                return;
+            }
+
+            let html = '';
+            // Tampilkan terbaru di atas
+            const sorted = [...riwayat].reverse();
+            sorted.forEach((r, index) => {
+                const statusClass = r.status === 'dipinjam' ? 'dipinjam' : 'dikembalikan';
+                const statusLabel = r.status === 'dipinjam' ? 'Dipinjam' : 'Dikembalikan';
+                html += `
+                    <tr>
+                        <td>${sorted.length - index}</td>
+                        <td><strong>${r.alatNama}</strong></td>
+                        <td>${r.peminjam}</td>
+                        <td>${r.tanggal}</td>
+                        <td><span class="status-badge ${statusClass}">${statusLabel}</span></td>
+                        <td>
+                            ${r.status === 'dipinjam' ? `<button class="btn-kembali" style="padding:0.2rem 0.8rem; font-size:0.8rem;" data-riwayat-id="${r.id}"><i class="fas fa-undo"></i> Kembali</button>` : '-'}
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+
+            // Event kembali dari riwayat
+            tbody.querySelectorAll('[data-riwayat-id]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const riwayatId = parseInt(this.dataset.riwayatId, 10);
+                    const record = riwayat.find(r => r.id === riwayatId);
+                    if (record) {
+                        handleKembali(record.alatId);
+                    }
+                });
+            });
+        }
+
+        // ============================================================
+        //  RESET STOK
+        // ============================================================
+        function resetStok() {
+            alatState = MASTER_ALAT.map(item => ({ ...item, stok: item.stokAwal }));
+            // Hapus semua riwayat
+            riwayat = [];
+            nextRiwayatId = 1;
+            renderAlat();
+            renderRiwayat();
+            showToast('Stok dan riwayat telah direset');
+        }
+
+        // ============================================================
+        //  TAB SWITCHING
+        // ============================================================
+        function switchTab(tabId) {
+            tabBtns.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tabId);
+            });
+            Object.keys(tabPanels).forEach(key => {
+                tabPanels[key].classList.toggle('active', key === tabId);
+            });
+        }
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const tabId = this.dataset.tab.replace('tab', '').toLowerCase();
+                switchTab(tabId);
+            });
+        });
+
+        // ============================================================
+        //  LOGIN / LOGOUT
+        // ============================================================
+        function doLogin(username, password) {
+            // Demo sederhana
+            if (username === 'admin' && password === 'admin123') {
+                currentUser = 'Admin';
+                currentUserEl.textContent = currentUser;
+                loginScreen.style.display = 'none';
+                appScreen.classList.add('active');
+                loginError.classList.remove('show');
+                renderAlat();
+                renderRiwayat();
+                showToast('Selamat datang, ' + currentUser + '!');
+                return true;
+            } else {
+                loginError.classList.add('show');
+                return false;
+            }
+        }
+
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const user = loginUser.value.trim();
+            const pass = loginPass.value.trim();
+            doLogin(user, pass);
+        });
+
+        logoutBtn.addEventListener('click', function() {
+            appScreen.classList.remove('active');
+            loginScreen.style.display = 'flex';
+            loginUser.value = 'admin';
+            loginPass.value = 'admin123';
+            loginError.classList.remove('show');
+            showToast('Anda telah keluar');
+        });
+
+        // ============================================================
+        //  EVENT LAINNYA
+        // ============================================================
+        searchAlat.addEventListener('input', renderAlat);
+        resetStokBtn.addEventListener('click', resetStok);
+        clearRiwayatBtn.addEventListener('click', function() {
+            if (riwayat.length === 0) {
+                showToast('Riwayat sudah kosong', 'error');
+                return;
+            }
+            if (confirm('Hapus semua riwayat peminjaman?')) {
+                riwayat = [];
+                nextRiwayatId = 1;
+                renderRiwayat();
+                showToast('Riwayat dihapus');
+            }
+        });
+
+        // ============================================================
+        //  INIT
+        // ============================================================
+        // Tampilkan login sebagai default
+        loginScreen.style.display = 'flex';
+        appScreen.classList.remove('active');
+
+        // Auto login untuk demo cepat (opsional)
+        // doLogin('admin', 'admin123');
+
+        console.log('LabInventory siap!');
+    })();
+</script>
+</body>
+</html>
